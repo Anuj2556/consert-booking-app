@@ -8,6 +8,7 @@ export function useSeatSocket({
   eventId,
   enabled = true,
   isDemoMode = false,
+  isAuthenticated = false,
   onSeatsUpdated,
   onSeatHeld,
   onSeatAvailable,
@@ -38,8 +39,8 @@ export function useSeatSocket({
       return;
     }
 
-    // Backend Socket.IO handshake requires JWT token in auth.token
-    if (!token) {
+    // Backend Socket.IO handshake accepts JWT in auth.token or HttpOnly cookie
+    if (!token && !isAuthenticated) {
       setStatus('unauthenticated');
       return;
     }
@@ -47,7 +48,7 @@ export function useSeatSocket({
     setStatus('connecting');
     const socket = io(SOCKET_URL, {
       withCredentials: true,
-      auth: { token },
+      ...(token ? { auth: { token } } : {}),
       transports: ['websocket', 'polling'],
       reconnectionAttempts: 5,
       reconnectionDelay: 1500,
@@ -87,7 +88,7 @@ export function useSeatSocket({
       socket.emit('event:leave', eventId);
       socket.disconnect();
     };
-  }, [eventId, enabled, isDemoMode, currentToken]);
+  }, [eventId, enabled, isDemoMode, isAuthenticated, currentToken]);
 
   return { socketStatus: status };
 }

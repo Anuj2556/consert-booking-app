@@ -3,6 +3,7 @@ import { Server } from 'socket.io';
 import { env } from '../config/env.js';
 import { verifyAccessToken } from '../middleware/authMiddleware.js';
 import { userRepository } from '../repositories/userRepository.js';
+import { extractAuthToken } from '../utils/cookies.js';
 import { logger } from '../utils/logger.js';
 
 let ioInstance = null;
@@ -47,9 +48,11 @@ export function initSocketServer(httpServer) {
 
   ioInstance.use(async (socket, next) => {
     try {
-      const authToken =
-        socket.handshake.auth?.token ||
-        socket.handshake.headers?.authorization?.replace(/^Bearer\s+/i, '');
+      const authToken = extractAuthToken({
+        authToken: socket.handshake.auth?.token,
+        authHeader: socket.handshake.headers?.authorization,
+        cookieHeader: socket.handshake.headers?.cookie,
+      });
 
       if (!authToken) {
         return next(new Error('Authentication required'));

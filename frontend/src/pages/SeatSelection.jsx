@@ -153,6 +153,7 @@ export function SeatSelection() {
     eventId,
     enabled: Boolean(eventId),
     isDemoMode: demoMode.active,
+    isAuthenticated,
     onSeatsUpdated: handleBackendSeatsUpdated,
     onSeatHeld: (payload) => applySocketSeatUpdate(payload, SEAT_STATUS.HELD),
     onSeatAvailable: (payload) => applySocketSeatUpdate(payload, SEAT_STATUS.AVAILABLE),

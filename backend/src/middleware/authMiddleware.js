@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { ApiError } from '../utils/apiError.js';
+import { extractAuthToken } from '../utils/cookies.js';
 import { userRepository } from '../repositories/userRepository.js';
 
 export function verifyAccessToken(token) {
@@ -20,12 +21,10 @@ export function signAccessToken(user) {
 
 export async function authenticate(req, _res, next) {
   try {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return next(new ApiError(401, 'Authentication required', 'UNAUTHORIZED'));
-    }
-
-    const token = authHeader.slice(7).trim();
+    const token = extractAuthToken({
+      authHeader: req.headers.authorization,
+      cookieHeader: req.headers.cookie,
+    });
     if (!token) {
       return next(new ApiError(401, 'Authentication required', 'UNAUTHORIZED'));
     }

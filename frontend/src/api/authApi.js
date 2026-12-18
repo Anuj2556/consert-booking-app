@@ -9,6 +9,28 @@ import {
 } from './axiosInstance';
 import { mockAdapter } from './mockAdapter';
 
+export const SESSION_HINT_KEY = 'venuora_has_session';
+
+function setSessionHint(active) {
+  try {
+    if (active) {
+      localStorage.setItem(SESSION_HINT_KEY, '1');
+    } else {
+      localStorage.removeItem(SESSION_HINT_KEY);
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
+export function hasSessionHint() {
+  try {
+    return localStorage.getItem(SESSION_HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 function normalizeUser(user) {
   if (!user) return null;
   return {
@@ -26,6 +48,9 @@ function unwrapAuthPayload(raw) {
     setMemoryAuthToken(token);
   }
   const user = normalizeUser(payload?.user || (payload?.email ? payload : null));
+  if (user) {
+    setSessionHint(true);
+  }
   return { user, isDemo: false };
 }
 
@@ -83,18 +108,23 @@ export const authApi = {
         activateDemoMode('Backend API unreachable. Running with simulated concert data.');
         return mockAdapter.getMe();
       }
+      if (error?.response?.status === 401) {
+        setSessionHint(false);
+        clearMemoryAuthToken();
+      }
       throw normalizeApiError(error);
     }
   },
 
   async logout() {
     clearMemoryAuthToken();
+    setSessionHint(false);
     mockAdapter.setCurrentUser(null);
     if (getDemoModeState().active) return;
     try {
       await axiosInstance.post('/api/auth/logout');
     } catch {
-      // Backend uses stateless JWT bearer auth; logout endpoint may not exist
+      // Ignore logout network failures
     }
   },
 };

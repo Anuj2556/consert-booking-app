@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { authApi } from '../api/authApi';
+import { authApi, hasSessionHint } from '../api/authApi';
 import {
   getDemoModeState,
+  getMemoryAuthToken,
   resetDemoMode,
   subscribeDemoMode,
 } from '../api/axiosInstance';
@@ -34,6 +35,11 @@ export function AuthProvider({ children }) {
         } else {
           setUser(null);
         }
+        return;
+      }
+
+      if (!getMemoryAuthToken() && !hasSessionHint()) {
+        setUser(null);
         return;
       }
 

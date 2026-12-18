@@ -47,6 +47,45 @@ const eventSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    artist: {
+      type: String,
+      trim: true,
+      maxlength: 200,
+    },
+    category: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      maxlength: 60,
+    },
+    startingPrice: {
+      type: Number,
+      min: 0,
+    },
+    posterUrl: {
+      type: String,
+      trim: true,
+      maxlength: 1000,
+    },
+    badge: {
+      type: String,
+      trim: true,
+      maxlength: 80,
+    },
+    featured: {
+      type: Boolean,
+      default: false,
+    },
+    doorsOpen: {
+      type: String,
+      trim: true,
+      maxlength: 40,
+    },
+    duration: {
+      type: String,
+      trim: true,
+      maxlength: 40,
+    },
   },
   {
     timestamps: { createdAt: true, updatedAt: false },

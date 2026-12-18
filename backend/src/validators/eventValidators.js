@@ -43,6 +43,14 @@ export const createEventSchema = z.object({
       city: z.string().trim().min(2).max(120),
       eventDate: z.coerce.date(),
       bookingStatus: z.enum(Object.values(EVENT_BOOKING_STATUS)).optional(),
+      artist: z.string().trim().min(1).max(200).optional(),
+      category: z.string().trim().min(1).max(60).optional(),
+      startingPrice: z.coerce.number().min(0).optional(),
+      posterUrl: z.string().trim().url().max(1000).optional(),
+      badge: z.string().trim().max(80).optional(),
+      featured: z.boolean().optional(),
+      doorsOpen: z.string().trim().max(40).optional(),
+      duration: z.string().trim().max(40).optional(),
     })
     .strict(),
 });
@@ -59,6 +67,14 @@ export const updateEventSchema = z.object({
       city: z.string().trim().min(2).max(120).optional(),
       eventDate: z.coerce.date().optional(),
       bookingStatus: z.enum(Object.values(EVENT_BOOKING_STATUS)).optional(),
+      artist: z.string().trim().min(1).max(200).optional(),
+      category: z.string().trim().min(1).max(60).optional(),
+      startingPrice: z.coerce.number().min(0).optional(),
+      posterUrl: z.string().trim().url().max(1000).optional(),
+      badge: z.string().trim().max(80).optional(),
+      featured: z.boolean().optional(),
+      doorsOpen: z.string().trim().max(40).optional(),
+      duration: z.string().trim().max(40).optional(),
     })
     .strict()
     .refine((data) => Object.keys(data).length > 0, {
