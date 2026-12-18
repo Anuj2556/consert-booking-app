@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import { connectDatabase, disconnectDatabase } from '../config/db.js';
 import { Event, EVENT_BOOKING_STATUS } from '../models/Event.js';
+import { Seat } from '../models/Seat.js';
 import { User } from '../models/User.js';
 import { seatRepository } from '../repositories/seatRepository.js';
 import { buildSeatDocuments } from '../utils/seatGenerator.js';
@@ -66,20 +67,30 @@ async function seedConcert50k() {
       totalSeats: 0,
     }));
 
-  if (existing && existing.totalSeats === 0) {
-    // Continue seeding seats for empty existing event
+  const existingCount = await Seat.countDocuments({ eventId: event._id });
+  if (existingCount >= 50000) {
+    if (event.totalSeats !== existingCount) {
+      event.totalSeats = existingCount;
+      await event.save();
+    }
+    logger.info('50,000-seat demo concert already populated', {
+      eventId: event._id.toString(),
+      totalSeats: existingCount,
+    });
+    return event;
   }
 
   const start = Date.now();
   const seatDocs = buildSeatDocuments(event._id, DEMO_SECTIONS);
-  const insertedCount = await seatRepository.bulkInsertSeats(seatDocs);
+  await seatRepository.bulkInsertSeats(seatDocs, { ignoreDuplicates: existingCount > 0 });
 
-  event.totalSeats += insertedCount;
+  const finalSeatCount = await Seat.countDocuments({ eventId: event._id });
+  event.totalSeats = finalSeatCount;
   await event.save();
 
   logger.info('Seeded 50,000-seat concert successfully', {
     eventId: event._id.toString(),
-    insertedSeats: insertedCount,
+    insertedSeats: finalSeatCount,
     durationMs: Date.now() - start,
   });
 

@@ -28,7 +28,8 @@ export async function connectDatabase(uri = env.mongoUri) {
     maxPoolSize: env.mongoMaxPoolSize,
     minPoolSize: env.mongoMinPoolSize,
     serverSelectionTimeoutMS: 15000,
-    socketTimeoutMS: 45000,
+    socketTimeoutMS: 120000,
+    family: 4,
     retryWrites: true,
     w: 'majority',
   });

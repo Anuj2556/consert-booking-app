@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { Seat, SEAT_STATUS } from '../models/Seat.js';
 
-const BULK_BATCH_SIZE = 5000;
+const BULK_BATCH_SIZE = 1000;
 
 export const seatRepository = {
   async findByEventId(eventId, { section, status, page = 1, limit = 1000, now = new Date() } = {}) {
@@ -60,15 +60,24 @@ export const seatRepository = {
     };
   },
 
-  async bulkInsertSeats(seatDocs) {
+  async bulkInsertSeats(seatDocs, { ignoreDuplicates = false } = {}) {
     let insertedCount = 0;
     for (let i = 0; i < seatDocs.length; i += BULK_BATCH_SIZE) {
       const batch = seatDocs.slice(i, i + BULK_BATCH_SIZE);
       const ops = batch.map((doc) => ({
         insertOne: { document: doc },
       }));
-      const result = await Seat.bulkWrite(ops, { ordered: false });
-      insertedCount += result.insertedCount || batch.length;
+      try {
+        const result = await Seat.bulkWrite(ops, { ordered: false });
+        insertedCount += result.insertedCount || batch.length;
+      } catch (err) {
+        if (ignoreDuplicates && (err?.code === 11000 || err?.writeErrors)) {
+          const insertedInBatch = err?.result?.insertedCount ?? err?.insertedCount ?? 0;
+          insertedCount += insertedInBatch;
+          continue;
+        }
+        throw err;
+      }
     }
     return insertedCount;
   },
